@@ -36,7 +36,7 @@ El comando anterior ejecuta las pruebas y no requiere dependencias externas. El 
 
 ## Flujo de agente
 
-El flujo es issue `ai-ready` → `/ai-run` → OpenCode/OpenAI → PR → CI → revisión humana. El orquestador OpenCode valida la issue y puede ejecutarse con el modelo `openai/gpt-5.4`. El script de preflight también puede ejecutarse manualmente con un evento JSON de GitHub (`python scripts/validate-ai-ready.py <archivo-evento>`).
+El flujo es issue `ai-ready` → `/ai-run` → OpenCode/OpenAI → PR → CI → revisión humana. El orquestador valida la issue y usa el modelo `openai/gpt-5.4`. Descarga la última versión estable de OpenCode y comprueba su SHA-256 y opciones de línea de comandos antes de ejecutar el agente. Por seguridad, falla si la última versión pertenece a una versión principal distinta de la 2 hasta que se revise la compatibilidad. El preflight también puede ejecutarse manualmente con un evento JSON de GitHub (`python scripts/validate-ai-ready.py <archivo-evento>`).
 
 ### Activar el orquestador
 
@@ -46,7 +46,7 @@ Antes de ejecutar `.github/workflows/ai-orchestrator.yml`:
 - Habilitar GitHub Actions y confirmar que las políticas del repositorio permiten este workflow.
 - Probarlo primero con una issue pequeña y no sensible.
 
-El workflow usa `GITHUB_TOKEN`, limita a una ejecución simultánea por repositorio y no configura auto-merge. Los límites de alcance y rutas se dan al agente como instrucciones, no son una barrera técnica: revisa todos sus cambios antes del merge. Una protección de rama debe exigir CI y aprobación humana; CODEOWNERS por sí solo no activa esas reglas. Los PR creados con `GITHUB_TOKEN` pueden requerir aprobación adicional para ejecutar workflows; verifica que CI efectivamente se ejecute en cada PR.
+El workflow usa `GITHUB_TOKEN` para descargar la release y crear el PR, limita a una ejecución simultánea por repositorio y no configura auto-merge. El agente no recibe ese token, pero sí tiene acceso a la clave de OpenAI y puede ejecutar comandos en el runner; usa solo issues y código de confianza. Tras ejecutarse se rechazan cambios en algunas rutas sensibles y PRs de más de 20 archivos, pero esto no es una barrera completa: revisa todos los cambios. La suma de verificación procede de la misma release y detecta cambios en el archivo descargado, no una publicación maliciosa. Una protección de rama debe exigir CI y aprobación humana; CODEOWNERS por sí solo no activa esas reglas. Los PR creados con `GITHUB_TOKEN` pueden requerir aprobación adicional para ejecutar workflows; verifica que CI efectivamente se ejecute en cada PR.
 
 ## Estructura
 
@@ -64,6 +64,7 @@ frontend/
   app.js
   styles.css
 scripts/
+  ai-workflow.py
   validate-ai-ready.py
 ```
 
