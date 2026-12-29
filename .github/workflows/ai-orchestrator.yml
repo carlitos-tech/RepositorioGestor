@@ -1,0 +1,56 @@
+name: AI orchestrator
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ai-run-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  run-agent:
+    if: >-
+      github.event.issue.pull_request == null &&
+      github.event.comment.body == '/ai-run' &&
+      (github.event.comment.author_association == 'OWNER' ||
+       github.event.comment.author_association == 'MEMBER' ||
+       github.event.comment.author_association == 'COLLABORATOR')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Validate issue eligibility
+        run: python scripts/validate-ai-ready.py "$GITHUB_EVENT_PATH"
+
+      - name: Check OpenAI API key
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          if [ -z "$OPENAI_API_KEY" ]; then
+            echo "::error::Add OPENAI_API_KEY to the repository Actions secrets before running the agent."
+            exit 1
+          fi
+
+      - name: Run OpenCode with OpenAI
+        uses: anomalyco/opencode/github@77fc88c8ade8e5a620ebbe1197f3a572d29ae91a
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GITHUB_TOKEN: ${{ github.token }}
+        with:
+          model: openai/gpt-5.4
+          use_github_token: true
+          mentions: /ai-run
+          share: "false"
+          prompt: |
+            Implement the task in the issue that triggered this workflow. Read AGENTS.md and the full issue first, then follow its acceptance criteria, restrictions, and validation command. Keep the change limited to this issue, run the specified validation, and create one pull request that closes the issue. Do not merge the pull request. Never modify secrets, authentication, permissions, GitHub workflows, infrastructure, or database migrations.

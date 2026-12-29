@@ -1,0 +1,58 @@
+name: Tarea ai-ready
+description: Issue acotada y aprobable para implementación asistida por IA
+title: "[AI] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Completa todas las secciones. Una persona debe revisar el alcance y agregar la etiqueta `ai-ready` antes de ejecutar `/ai-run`.
+  - type: textarea
+    id: objetivo
+    attributes:
+      label: Objetivo
+      description: Describe exactamente qué se debe implementar.
+      placeholder: Como usuario, quiero...
+    validations:
+      required: true
+  - type: textarea
+    id: contexto
+    attributes:
+      label: Contexto
+      description: Explica por qué se necesita y qué comportamiento existe hoy.
+    validations:
+      required: true
+  - type: textarea
+    id: archivos
+    attributes:
+      label: Archivos sugeridos
+      description: Enumera las rutas que probablemente deban cambiar.
+      placeholder: |
+        - backend/app.py
+        - frontend/app.js
+    validations:
+      required: true
+  - type: textarea
+    id: aceptacion
+    attributes:
+      label: Criterios de aceptación
+      description: Incluye resultados verificables, pruebas y resultado esperado.
+    validations:
+      required: true
+  - type: textarea
+    id: restricciones
+    attributes:
+      label: Restricciones
+      description: Indica archivos/contratos que no se deben cambiar y límites de alcance.
+      placeholder: |
+        - No agregar dependencias externas.
+        - No modificar autenticación, secretos ni workflows.
+    validations:
+      required: true
+  - type: textarea
+    id: validacion
+    attributes:
+      label: Comando de validación
+      description: Escribe el comando exacto que debe ejecutarse.
+      placeholder: python -m unittest discover -s backend -p 'test_*.py'
+    validations:
+      required: true
